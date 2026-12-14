@@ -243,13 +243,13 @@ Specializes can behave similarly to inherits, but when defining an asset the opi
 
 ## Transforms on the Asset Root
 
-The prim an asset is referenced through, normally the root layer's defaultPrim, should not author any xformOps or `xformOpOrder`. Its transform belongs to the referencing scene. Any transform the asset needs internally (an orientation fix, an offset to a pivot, etc.) should be authored on a child prim instead.
+The prim an asset is referenced through, normally the root layer's defaultPrim, should not have any authored xformOps or `xformOpOrder`. Its transform belongs to the referencing scene. Any transform the asset needs internally (an orientation fix, an offset to a pivot, etc.) should be authored on a child prim instead.
 
-When the scene places a referenced asset with `UsdGeomXformable::AddXformOp()` (or `AddTranslateOp()`, etc.), the new op is appended to the composed `xformOpOrder`, which already contains the asset's own ops. The appended op is the most local one, so it is applied inside the asset's transform rather than on top of it.
+When the scene places a referenced asset with `UsdGeomXformable::AddXformOp()` (or `AddTranslateOp()`, etc.), the new op is appended to the composed `xformOpOrder`. If the asset's defaultPrim authors its own ops, which this guideline advises against, they are already in that order, so the appended op becomes the most local one and is applied inside the asset's transform rather than on top of it.
 
 The two asset structures below are visually identical when opened on their own:
 
-```python
+```
 # Avoid: the orientation fix is authored on the defaultPrim.
 def Xform "Post" (kind = "component")
 {
@@ -273,7 +273,7 @@ def Xform "Post" (kind = "component")
 
 They differ once referenced. Placing the first with `AddTranslateOp().Set((10, 0, 0))` authors:
 
-```python
+```
 def Xform "BadPost" (
     prepend references = @./XformOpsOnDefaultPrim/PostWithXformOpsOnDefaultPrim.usda@
 )
